@@ -1,0 +1,207 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1440 1000">
+
+  <defs>
+    <radialGradient id="moonGlow">
+      <stop offset="0%" stop-color="#b99aff" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#b99aff" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="firefly">
+      <stop offset="0%" stop-color="#ffdb91"/>
+      <stop offset="100%" stop-color="#ff873d" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="stars" width="220" height="190"
+             patternUnits="userSpaceOnUse">
+      <g fill="#ffad70" opacity=".36">
+        <path d="M40 25 L44 36 L55 40 L44 44 L40 55 L36 44 L25 40 L36 36Z"/>
+        <circle cx="160" cy="90" r="2"/>
+        <circle cx="95" cy="150" r="3"/>
+        <path d="M190 15 L193 23 L201 26 L193 29 L190 37 L187 29 L179 26 L187 23Z"/>
+      </g>
+    </pattern>
+
+    <g id="web" fill="none" stroke="#c9b5ff"
+       stroke-width="1.5" opacity=".34">
+      <path d="M0 0 L190 0 M0 0 L0 190
+               M0 0 L140 140 M0 0 L190 190"/>
+      <path d="M0 45 Q45 0 90 45 Q135 90 190 0"/>
+      <path d="M0 90 Q90 0 180 90"/>
+      <path d="M0 135 Q90 45 135 135"/>
+      <path d="M45 0 Q0 90 45 135"/>
+    </g>
+
+    <g id="ghost" fill="#c9b5ff">
+      <path d="M0 20 C0 -5 40 -5 40 20 L40 65
+               L30 57 L20 66 L10 57 L0 66Z"/>
+      <circle cx="12" cy="23" r="3" fill="#21152f"/>
+      <circle cx="28" cy="23" r="3" fill="#21152f"/>
+      <path d="M15 34 Q20 40 25 34"
+            fill="none" stroke="#21152f" stroke-width="2"/>
+    </g>
+
+    <g id="bat" fill="#ff873d">
+      <path d="M0 15 C-12 0 -24 -5 -35 0
+               L-26 17 L-43 12 L-18 38
+               L0 23 L18 38 L43 12
+               L26 17 L35 0 C24 -5 12 0 0 15Z"/>
+    </g>
+  </defs>
+
+  <!-- Night atmosphere -->
+  <rect width="1440" height="1000" fill="url(#stars)"/>
+
+  <circle cx="1180" cy="175" r="210" fill="url(#moonGlow)"/>
+
+  <!-- Crescent moon -->
+  <g transform="translate(1175 155)">
+    <circle r="57" fill="#ffe0a3" opacity=".13"/>
+    <circle r="42" fill="#ffcf91" opacity=".8"/>
+    <circle cx="17" cy="-13" r="39" fill="#100d1b"/>
+    <g fill="#ffcf91" opacity=".65">
+      <circle cx="-70" cy="-48" r="3"/>
+      <circle cx="75" cy="35" r="3"/>
+    </g>
+  </g>
+
+  <!-- Haunted house silhouette -->
+  <g fill="#171020" opacity=".85">
+    <path d="M0 920 L0 850 L55 810 L110 850
+             L110 1000 L0 1000Z"/>
+    <path d="M40 850 L40 780 L85 740 L130 780
+             L130 1000 L40 1000Z"/>
+    <path d="M125 890 L125 830 L185 785 L245 830
+             L245 1000 L125 1000Z"/>
+    <path d="M1080 1000 L1080 850 L1140 795
+             L1200 850 L1200 1000Z"/>
+    <path d="M1190 1000 L1190 820 L1260 755
+             L1330 820 L1330 1000Z"/>
+    <path d="M1310 1000 L1310 875 L1370 830
+             L1440 875 L1440 1000Z"/>
+  </g>
+
+  <!-- Glowing house windows -->
+  <g fill="#ff873d" opacity=".5">
+    <rect x="65" y="835" width="15" height="30" rx="3"/>
+    <rect x="150" y="860" width="18" height="28" rx="3"/>
+    <rect x="1130" y="870" width="20" height="30" rx="3"/>
+    <rect x="1250" y="825" width="20" height="30" rx="3"/>
+    <rect x="1380" y="885" width="18" height="26" rx="3"/>
+  </g>
+
+  <!-- Animated corner webs -->
+  <g>
+    <g transform-origin="0 0">
+      <use xlink:href="#web"/>
+      <animateTransform attributeName="transform"
+        type="rotate" values="0;2;0;-2;0"
+        dur="9s" repeatCount="indefinite"/>
+    </g>
+
+    <g transform="translate(1440 0) scale(-1 1)">
+      <use xlink:href="#web"/>
+      <animateTransform attributeName="transform"
+        type="rotate" values="0;-2;0;2;0"
+        dur="11s" repeatCount="indefinite"/>
+    </g>
+
+    <g transform="translate(0 1000) scale(1 -1)">
+      <use xlink:href="#web"/>
+      <animateTransform attributeName="transform"
+        type="rotate" values="0;2;0;-2;0"
+        dur="10s" repeatCount="indefinite"/>
+    </g>
+
+    <g transform="translate(1440 1000) scale(-1 -1)">
+      <use xlink:href="#web"/>
+      <animateTransform attributeName="transform"
+        type="rotate" values="0;-2;0;2;0"
+        dur="8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- Hanging spiders -->
+  <g stroke="#a78bfa" stroke-width="1.4" fill="none">
+    <path d="M250 0 V95 M950 0 V125 M1350 0 V85"/>
+  </g>
+
+  <g fill="#a78bfa">
+    <g transform="translate(250 95)">
+      <circle r="9"/>
+      <circle cx="-5" cy="-2" r="2" fill="#21152f"/>
+      <circle cx="5" cy="-2" r="2" fill="#21152f"/>
+      <path d="M-8 0 L-17 -7 M-9 5 L-18 10
+               M8 0 L17 -7 M9 5 L18 10"
+            stroke="#a78bfa" fill="none" stroke-width="2"/>
+      <animateTransform attributeName="transform"
+        type="translate" values="250 95;250 125;250 95"
+        dur="5s" repeatCount="indefinite"/>
+    </g>
+
+    <g transform="translate(950 125)">
+      <circle r="9"/>
+      <circle cx="-5" cy="-2" r="2" fill="#21152f"/>
+      <circle cx="5" cy="-2" r="2" fill="#21152f"/>
+      <animateTransform attributeName="transform"
+        type="translate" values="950 125;950 155;950 125"
+        dur="6s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- Floating ghosts -->
+  <g opacity=".32">
+    <use xlink:href="#ghost" x="300" y="300">
+      <animateTransform attributeName="transform"
+        type="translate" values="0 0;0 -22;0 0"
+        dur="7s" repeatCount="indefinite"/>
+    </use>
+    <use xlink:href="#ghost" x="1080" y="490">
+      <animateTransform attributeName="transform"
+        type="translate" values="0 0;0 25;0 0"
+        dur="8s" repeatCount="indefinite"/>
+    </use>
+  </g>
+
+  <!-- Flying bats -->
+  <g opacity=".35">
+    <use xlink:href="#bat" transform="translate(450 260) scale(.65)">
+      <animateTransform attributeName="transform"
+        type="translate" values="450 260;510 230;450 260"
+        dur="10s" repeatCount="indefinite"
+        additive="replace"/>
+    </use>
+    <use xlink:href="#bat" transform="translate(1050 650) scale(.8)">
+      <animateTransform attributeName="transform"
+        type="translate" values="1050 650;990 620;1050 650"
+        dur="12s" repeatCount="indefinite"/>
+    </use>
+  </g>
+
+  <!-- Fireflies -->
+  <g>
+    <circle cx="180" cy="250" r="12" fill="url(#firefly)">
+      <animate attributeName="opacity"
+        values=".15;1;.15" dur="3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="700" cy="350" r="13" fill="url(#firefly)">
+      <animate attributeName="opacity"
+        values=".2;1;.2" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="1250" cy="400" r="12" fill="url(#firefly)">
+      <animate attributeName="opacity"
+        values=".1;.9;.1" dur="3.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="400" cy="750" r="14" fill="url(#firefly)">
+      <animate attributeName="opacity"
+        values=".2;1;.2" dur="5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="900" cy="820" r="13" fill="url(#firefly)">
+      <animate attributeName="opacity"
+        values=".1;1;.1" dur="4.5s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+</svg>
