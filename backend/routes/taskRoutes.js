@@ -3,6 +3,10 @@ const express = require('express');
 const router = express.Router();
 
 const Task = require('../models/Task');
+const authMiddleware = require('../middleware/authMiddleware');
+
+// Protect all routes below this line
+router.use(authMiddleware);
 
 // CREATE TASK
 router.post('/', async (req, res) => {
@@ -15,7 +19,11 @@ router.post('/', async (req, res) => {
             });
         }
 
-        const newTask = new Task({ title });
+        const newTask = new Task({
+            title: title.trim(),
+            owner: req.userId
+        });
+
         const savedTask = await newTask.save();
 
         res.status(201).json(savedTask);
@@ -30,7 +38,9 @@ router.post('/', async (req, res) => {
 // GET ALL TASKS
 router.get('/', async (req, res) => {
     try {
-        const tasks = await Task.find().sort({
+        const tasks = await Task.find({
+            owner: req.userId
+        }).sort({
             createdAt: -1
         });
 
@@ -46,9 +56,40 @@ router.get('/', async (req, res) => {
 // UPDATE TASK
 router.put('/:id', async (req, res) => {
     try {
-        const updatedTask = await Task.findByIdAndUpdate(
-            req.params.id,
-            req.body,
+        const { title, completed } = req.body;
+
+        const updates = {};
+
+        if (title !== undefined) {
+            if (typeof title !== 'string' || !title.trim()) {
+                return res.status(400).json({
+                    message: 'Valid task title is required'
+                });
+            }
+            updates.title = title.trim();
+        }
+
+        if (completed !== undefined) {
+            if (typeof completed !== 'boolean') {
+                return res.status(400).json({
+                    message: 'Completed must be true or false'
+                });
+            }
+            updates.completed = completed;
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({
+                message: 'No valid updates provided'
+            });
+        }
+
+        const updatedTask = await Task.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                owner: req.userId
+            },
+            updates,
             {
                 new: true,
                 runValidators: true
@@ -73,9 +114,10 @@ router.put('/:id', async (req, res) => {
 // DELETE TASK
 router.delete('/:id', async (req, res) => {
     try {
-        const deletedTask = await Task.findByIdAndDelete(
-            req.params.id
-        );
+        const deletedTask = await Task.findOneAndDelete({
+            _id: req.params.id,
+            owner: req.userId
+        });
 
         if (!deletedTask) {
             return res.status(404).json({

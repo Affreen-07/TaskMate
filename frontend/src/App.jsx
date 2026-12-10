@@ -1,39 +1,99 @@
 
 import { useState, useEffect } from 'react';
 import './App.css';
+import Auth from './components/Auth';
 
 const API_URL = 'http://localhost:5000/api/tasks';
 
 function App() {
+  const [token, setToken] = useState(
+    () => localStorage.getItem('token')
+  );
+
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      return null;
+    }
+  });
+
   const [task, setTask] = useState('');
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // GET: Fetch tasks from MongoDB
-  const fetchTasks = async () => {
-    try {
-      const response = await fetch(API_URL);
+  // LOGIN
+  const handleLogin = (data) => {
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch tasks');
-      }
-
-      const data = await response.json();
-      setTasks(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    setToken(data.token);
+    setUser(data.user);
   };
 
-  // Fetch tasks when the component loads
-  useEffect(() => {
-    fetchTasks();
-  }, []);
+  // LOGOUT
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
 
-  // POST: Add a new task
+    setToken(null);
+    setUser(null);
+    setTasks([]);
+    setTask('');
+    setError('');
+    setLoading(false);
+  };
+
+  // AUTHORIZATION HEADERS
+  const getHeaders = (json = false) => ({
+    ...(json ? { 'Content-Type': 'application/json' } : {}),
+    Authorization: `Bearer ${token}`
+  });
+
+  // FETCH TASKS
+  useEffect(() => {
+    if (!token) {
+      setTasks([]);
+      setLoading(false);
+      return;
+    }
+
+    const loadTasks = async () => {
+      try {
+        setLoading(true);
+        setError('');
+
+        const response = await fetch(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+          handleLogout();
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Failed to fetch tasks');
+        }
+
+        setTasks(data);
+
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadTasks();
+  }, [token]);
+
+  // ADD TASK
   const addTask = async (e) => {
     e.preventDefault();
 
@@ -44,21 +104,22 @@ function App() {
 
       const response = await fetch(API_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          title: task
-        })
+        headers: getHeaders(true),
+        body: JSON.stringify({ title: task })
       });
 
       const data = await response.json();
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(data.message || 'Failed to add task');
       }
 
-      setTasks((prevTasks) => [data, ...prevTasks]);
+      setTasks((prev) => [data, ...prev]);
       setTask('');
 
     } catch (err) {
@@ -66,16 +127,14 @@ function App() {
     }
   };
 
-  // PUT: Update task completion
+  // COMPLETE / UNCOMPLETE TASK
   const toggleTask = async (id, completed) => {
     try {
       setError('');
 
       const response = await fetch(`${API_URL}/${id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: getHeaders(true),
         body: JSON.stringify({
           completed: !completed
         })
@@ -83,12 +142,17 @@ function App() {
 
       const updatedTask = await response.json();
 
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
+
       if (!response.ok) {
         throw new Error(updatedTask.message || 'Update failed');
       }
 
-      setTasks((prevTasks) =>
-        prevTasks.map((item) =>
+      setTasks((prev) =>
+        prev.map((item) =>
           item._id === id ? updatedTask : item
         )
       );
@@ -98,23 +162,29 @@ function App() {
     }
   };
 
-  // DELETE: Remove a task
+  // DELETE TASK
   const deleteTask = async (id) => {
     try {
       setError('');
 
       const response = await fetch(`${API_URL}/${id}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: getHeaders()
       });
 
       const data = await response.json();
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(data.message || 'Delete failed');
       }
 
-      setTasks((prevTasks) =>
-        prevTasks.filter((item) => item._id !== id)
+      setTasks((prev) =>
+        prev.filter((item) => item._id !== id)
       );
 
     } catch (err) {
@@ -128,34 +198,65 @@ function App() {
 
   const pendingCount = tasks.length - completedCount;
 
+  // SHOW LOGIN / REGISTER SCREEN
+  if (!token) {
+    return (
+      <div className="app">
+
+        <div className="floating-spooks" aria-hidden="true">
+          <span className="spook ghost-one">👻</span>
+          <span className="spook ghost-two">👻</span>
+          <span className="spook ghost-three">👻</span>
+          <span className="spook bat-one">🦇</span>
+          <span className="spook bat-two">🦇</span>
+          <span className="spook spider spider-one">🕷️</span>
+          <span className="spook spider spider-two">🕷️</span>
+        </div>
+
+        <Auth onLogin={handleLogin} />
+
+      </div>
+    );
+  }
+
+  // TASKMATE DASHBOARD
   return (
     <div className="app">
+
       <div className="floating-spooks" aria-hidden="true">
-  <span className="spook ghost-one">👻</span>
-  <span className="spook ghost-two">👻</span>
-  <span className="spook ghost-three">👻</span>
-  <span className="spook bat-one">🦇</span>
-  <span className="spook bat-two">🦇</span>
-  <span className="spook ghost-four">👻</span>
-  <span className="spook spider spider-one">🕷️</span>
-<span className="spook spider spider-two">🕷️</span>
-<span className="spook spider spider-three">🕷️</span>
-<span className="spook spider spider-four">🕷️</span>
-</div>
+        <span className="spook ghost-one">👻</span>
+        <span className="spook ghost-two">👻</span>
+        <span className="spook ghost-three">👻</span>
+        <span className="spook bat-one">🦇</span>
+        <span className="spook bat-two">🦇</span>
+        <span className="spook spider spider-one">🕷️</span>
+        <span className="spook spider spider-two">🕷️</span>
+      </div>
 
       <header className="header">
-  <div className="pumpkin-decoration">
-    🎃 🦇 🎃
-  </div>
 
-  <h1>TaskMate</h1>
+        <div className="pumpkin-decoration">
+          🎃 🦇 🎃
+        </div>
 
-  <p>Your little spooky space to stay productive ✨</p>
+        <h1>TaskMate</h1>
 
-  <div className="pumpkin-decoration bottom-pumpkins">
-    🕯️ 🎃 🕯️
-  </div>
-</header>
+        <p>Your little spooky space to stay productive ✨</p>
+
+        <p>Welcome, {user?.name || 'User'}! 👋</p>
+
+        <button
+          className="logout-btn"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
+
+        <div className="pumpkin-decoration bottom-pumpkins">
+          🕯️ 🎃 🕯️
+        </div>
+
+      </header>
 
       <main className="container">
 
@@ -225,11 +326,7 @@ function App() {
                     }
                   />
 
-                  <span
-                    className={
-                      item.completed ? 'completed' : ''
-                    }
-                  >
+                  <span className={item.completed ? 'completed' : ''}>
                     {item.title}
                   </span>
 
