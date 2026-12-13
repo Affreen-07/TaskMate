@@ -810,3 +810,68 @@ body {
   margin: 0;
   font-weight: 600;
 }
+
+/* Forgot Password and Authentication Links */
+
+.auth-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 20px;
+}
+
+.auth-switch button {
+  display: inline-block;
+  background: transparent;
+  border: none;
+  color: var(--orange-light);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 5px;
+  visibility: visible;
+  opacity: 1;
+}
+
+.auth-switch button:hover {
+  color: white;
+  text-decoration: underline;
+}
+/* Password Visibility Toggle */
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 50px !important;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent !important;
+  border: none !important;
+  padding: 5px !important;
+  margin: 0 !important;
+  width: auto !important;
+  cursor: pointer;
+  font-size: 18px;
+  box-shadow: none !important;
+}
+
+.password-toggle:hover {
+  transform: translateY(-50%) scale(1.1);
+  background: transparent !important;
+}

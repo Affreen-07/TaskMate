@@ -3,11 +3,15 @@ import { useState } from 'react';
 
 function Auth({ onLogin }) {
   const [isLogin, setIsLogin] = useState(true);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
- const [error, setError] = useState('');
-const [success, setSuccess] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -17,6 +21,32 @@ const [success, setSuccess] = useState('');
     setLoading(true);
 
     try {
+      // FORGOT PASSWORD
+      if (isForgotPassword) {
+        const response = await fetch(
+          'http://localhost:5000/api/password/forgot-password',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Something went wrong');
+        }
+
+        setSuccess(
+          'If your account exists, a password reset link will be sent to your email.'
+        );
+        return;
+      }
+
+      // LOGIN OR REGISTER
       const endpoint = isLogin ? 'login' : 'register';
 
       const response = await fetch(
@@ -68,17 +98,25 @@ const [success, setSuccess] = useState('');
           Your little spooky space to stay productive ✨
         </p>
 
-        <h2>{isLogin ? 'Welcome Back!' : 'Create Account'}</h2>
+        <h2>
+          {isForgotPassword
+            ? 'Forgot Password?'
+            : isLogin
+              ? 'Welcome Back!'
+              : 'Create Account'}
+        </h2>
 
         <p className="auth-description">
-          {isLogin
-            ? 'Sign in to continue your productivity journey.'
-            : 'Join TaskMate and organize your little world.'}
+          {isForgotPassword
+            ? 'Enter your email and we will send you a reset link.'
+            : isLogin
+              ? 'Sign in to continue your productivity journey.'
+              : 'Join TaskMate and organize your little world.'}
         </p>
 
         <form onSubmit={handleSubmit}>
 
-          {!isLogin && (
+          {!isLogin && !isForgotPassword && (
             <input
               type="text"
               placeholder="Your name"
@@ -96,46 +134,86 @@ const [success, setSuccess] = useState('');
             required
           />
 
-          <input
-            type="password"
-            placeholder="Password (minimum 8 characters)"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={8}
-            required
-          />
+         {!isForgotPassword && (
+  <div className="password-wrapper">
+    <input
+      type={showPassword ? 'text' : 'password'}
+      placeholder="Password (minimum 8 characters)"
+      value={password}
+      onChange={(e) => setPassword(e.target.value)}
+      minLength={8}
+      required
+    />
+
+    <button
+      type="button"
+      className="password-toggle"
+      onClick={() => setShowPassword(!showPassword)}
+    >
+      {showPassword ? '🙈' : '👁️'}
+    </button>
+  </div>
+)}
 
           {error && (
-  <p className="auth-message">{error}</p>
-)}
+            <p className="auth-message">{error}</p>
+          )}
 
-{success && (
-  <p className="auth-success">{success}</p>
-)}
+          {success && (
+            <p className="auth-success">{success}</p>
+          )}
 
           <button type="submit" disabled={loading}>
             {loading
               ? 'Please wait...'
-              : isLogin
-                ? 'Login'
-                : 'Create Account'}
+              : isForgotPassword
+                ? 'Send Reset Link'
+                : isLogin
+                  ? 'Login'
+                  : 'Create Account'}
           </button>
 
         </form>
 
+        {isLogin && !isForgotPassword && (
+          <p className="auth-switch">
+            <button
+              type="button"
+              onClick={() => {
+                setIsForgotPassword(true);
+                setError('');
+                setSuccess('');
+              }}
+            >
+              Forgot Password?
+            </button>
+          </p>
+        )}
+
         <p className="auth-switch">
-          {isLogin
-            ? "Don't have an account?"
-            : 'Already have an account?'}
+          {isForgotPassword
+            ? 'Remembered your password?'
+            : isLogin
+              ? "Don't have an account?"
+              : 'Already have an account?'}
 
           <button
             type="button"
-            onClick={() => {
-              setIsLogin(!isLogin);
-              setError('');
-            }}
+           onClick={() => {
+  if (isForgotPassword) {
+    setIsForgotPassword(false);
+    setIsLogin(true);
+  } else {
+    setIsLogin(!isLogin);
+  }
+
+  setError('');
+  setSuccess('');
+  setPassword('');
+  setShowPassword(false);
+}}
           >
-            {isLogin ? ' Register' : ' Login'}
+            {isForgotPassword ? ' Login' : isLogin ? ' Register' : ' Login'}
           </button>
         </p>
 

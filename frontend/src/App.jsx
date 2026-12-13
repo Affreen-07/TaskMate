@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 import Auth from './components/Auth';
+import ResetPassword from './components/ResetPassword';
 
 const API_URL = 'http://localhost:5000/api/tasks';
 
@@ -22,6 +23,10 @@ function App() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // CHECK RESET PASSWORD URL
+  const isResetPasswordPage =
+    window.location.pathname.startsWith('/reset-password/');
 
   // LOGIN
   const handleLogin = (data) => {
@@ -53,7 +58,7 @@ function App() {
 
   // FETCH TASKS
   useEffect(() => {
-    if (!token) {
+    if (!token || isResetPasswordPage) {
       setTasks([]);
       setLoading(false);
       return;
@@ -197,6 +202,23 @@ function App() {
   ).length;
 
   const pendingCount = tasks.length - completedCount;
+
+  // SHOW RESET PASSWORD PAGE
+  if (isResetPasswordPage) {
+    return (
+      <div className="app">
+
+        <div className="floating-spooks" aria-hidden="true">
+          <span className="spook ghost-one">👻</span>
+          <span className="spook ghost-two">👻</span>
+          <span className="spook bat-one">🦇</span>
+        </div>
+
+        <ResetPassword />
+
+      </div>
+    );
+  }
 
   // SHOW LOGIN / REGISTER SCREEN
   if (!token) {
