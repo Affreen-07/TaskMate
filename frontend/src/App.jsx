@@ -4,7 +4,7 @@ import './App.css';
 import Auth from './components/Auth';
 import ResetPassword from './components/ResetPassword';
 
-const API_URL = 'http://localhost:5000/api/tasks';
+const API_URL = 'https://taskmate-s3cr.onrender.com/api/tasks';
 
 function App() {
   const [token, setToken] = useState(

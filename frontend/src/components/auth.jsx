@@ -24,7 +24,7 @@ function Auth({ onLogin }) {
       // FORGOT PASSWORD
       if (isForgotPassword) {
         const response = await fetch(
-          'http://localhost:5000/api/password/forgot-password',
+          'https://taskmate-s3cr.onrender.com/api/password/forgot-password',
           {
             method: 'POST',
             headers: {
@@ -50,7 +50,7 @@ function Auth({ onLogin }) {
       const endpoint = isLogin ? 'login' : 'register';
 
       const response = await fetch(
-        `http://localhost:5000/api/auth/${endpoint}`,
+        `https://taskmate-s3cr.onrender.com/api/auth/${endpoint}`,
         {
           method: 'POST',
           headers: {

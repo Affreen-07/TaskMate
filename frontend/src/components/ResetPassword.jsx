@@ -32,7 +32,7 @@ const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/password/reset-password/${token}`,
+        `https://taskmate-s3cr.onrender.com/api/password/reset-password/${token}`,
         {
           method: 'POST',
           headers: {
