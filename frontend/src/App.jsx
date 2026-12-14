@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import './App.css';
-import Auth from './components/Auth';
+import Auth from './components/auth';
 import ResetPassword from './components/ResetPassword';
 
 const API_URL = 'https://taskmate-s3cr.onrender.com/api/tasks';
