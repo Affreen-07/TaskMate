@@ -6,6 +6,10 @@ const brevo = new BrevoClient({
 });
 
 const sendEmail = async ({ to, subject, htmlContent }) => {
+     console.log(
+    'Brevo sender email configured:',
+    process.env.BREVO_SENDER_EMAIL ? 'YES' : 'NO'
+);
     try {
         const result = await brevo.transactionalEmails.sendTransacEmail({
             sender: {
